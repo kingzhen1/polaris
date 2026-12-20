@@ -519,54 +519,54 @@ if(window.innerWidth<=720) elSide.classList.add('hide');
 
   function drawStar(cx,cy,R,prog,t){
     const a=Math.min(1,prog*1.6);
-    // 红色光晕
+    // 红色光晕（柔和在外，不糊本体）
     const halo=ctx.createRadialGradient(cx,cy,0,cx,cy,R*2.3);
-    halo.addColorStop(0,'rgba(255,80,80,'+(0.30*a)+')');
-    halo.addColorStop(0.35,'rgba(210,30,30,'+(0.14*a)+')');
+    halo.addColorStop(0,'rgba(255,80,80,'+(0.26*a)+')');
+    halo.addColorStop(0.35,'rgba(210,30,30,'+(0.12*a)+')');
     halo.addColorStop(1,'rgba(160,0,0,0)');
     ctx.fillStyle=halo; ctx.beginPath(); ctx.arc(cx,cy,R*2.3,0,7); ctx.fill();
 
-    // 上长下长、左右短，中点内凹 → 四芒星
-    const Lv=R;            // 垂直长芒
-    const Lh=R*0.62;       // 水平短芒
-    const w =R*0.115;      // 内凹点偏移
+    // 上长下长、左右短；内凹点靠近中心 → 四条边在中心交汇
+    const Lv=R;          // 垂直长芒
+    const Lh=R*0.58;     // 水平短芒
+    const w =R*0.075;    // 内凹点 X
+    const h =R*0.075;    // 内凹点 Y
 
     ctx.save(); ctx.translate(cx,cy);
 
     const grd=ctx.createRadialGradient(0,0,0,0,0,R);
-    grd.addColorStop(0,'rgba(255,110,110,'+a+')');
-    grd.addColorStop(0.42,'rgba(224,38,38,'+(0.99*a)+')');
-    grd.addColorStop(1,'rgba(140,8,8,'+(0.92*a)+')');
+    grd.addColorStop(0,'rgba(255,120,120,'+a+')');
+    grd.addColorStop(0.40,'rgba(226,36,36,'+(0.99*a)+')');
+    grd.addColorStop(1,'rgba(132,6,6,'+(0.95*a)+')');
     ctx.fillStyle=grd;
-    ctx.shadowBlur=32; ctx.shadowColor='rgba(255,40,40,'+(0.88*a)+')';
 
+    // 只画一次路径：四个尖 + 四个内凹点，中心自然交汇
+    ctx.shadowBlur=18; ctx.shadowColor='rgba(255,40,40,'+(0.75*a)+')';
     ctx.beginPath();
     ctx.moveTo(0,-Lv);
-    ctx.lineTo(w,-w);
+    ctx.lineTo(w,-h);
     ctx.lineTo(Lh,0);
-    ctx.lineTo(w,w);
+    ctx.lineTo(w,h);
     ctx.lineTo(0,Lv);
-    ctx.lineTo(-w,w);
+    ctx.lineTo(-w,h);
     ctx.lineTo(-Lh,0);
-    ctx.lineTo(-w,-w);
+    ctx.lineTo(-w,-h);
     ctx.closePath();
     ctx.fill();
 
-    // 中心菱形（略深，呼应手绘的交叉块）
-    ctx.shadowBlur=16;
-    ctx.fillStyle='rgba(170,12,12,'+(0.85*a)+')';
-    ctx.beginPath();
-    ctx.moveTo(0,-w*1.15);
-    ctx.lineTo(w*1.15,0);
-    ctx.lineTo(0,w*1.15);
-    ctx.lineTo(-w*1.15,0);
-    ctx.closePath();
-    ctx.fill();
+    // 锐利描边：压住模糊，保住棱角
+    ctx.shadowBlur=0;
+    ctx.globalAlpha=0.85*a;
+    ctx.strokeStyle='rgba(255,150,150,'+(0.75*a)+')';
+    ctx.lineWidth=Math.max(1, R*0.012);
+    ctx.lineJoin='miter';
+    ctx.miterLimit=6;
+    ctx.stroke();
+    ctx.globalAlpha=1;
 
-    // 核心亮点
-    ctx.shadowBlur=30;
-    ctx.fillStyle='rgba(255,220,220,'+(0.9*a)+')';
-    ctx.beginPath(); ctx.arc(0,0, R*0.028+Math.sin(t*6)*R*0.006, 0, 7); ctx.fill();
+    // 中心交点：极小的亮核，模拟四边交汇的高光
+    ctx.fillStyle='rgba(255,200,200,'+(0.75*a)+')';
+    ctx.beginPath(); ctx.arc(0,0, R*0.018+Math.sin(t*6)*R*0.004, 0, 7); ctx.fill();
 
     ctx.restore(); ctx.shadowBlur=0;
   }
