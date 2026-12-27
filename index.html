@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#060a14">
-<title>北极星设定集</title>
+<title>北极星联合基金会 · The Polaris United Foundation</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   :root{
@@ -148,6 +148,36 @@
 
   /* 首页 */
   #home{padding:26px 24px 90px;max-width:920px;margin:0 auto}
+  .side-fac{margin-top:6px;font-size:11px;letter-spacing:.14em;color:var(--amber);opacity:.9}
+  .side-fac:empty{display:none}
+  .crumb-en{font-size:11px;letter-spacing:.08em;color:var(--tx3);margin-left:10px;font-weight:400}
+
+  /* ===== 基金会选择 ===== */
+  .fac-pick{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0 4px}
+  @media(max-width:640px){.fac-pick{grid-template-columns:1fr}}
+  .fac{position:relative;text-align:center;padding:22px 16px 20px;border-radius:16px;cursor:pointer;
+    border:1px solid var(--line);background:rgba(255,255,255,.03);
+    transition:transform .16s,border-color .16s,background .16s,box-shadow .16s}
+  .fac:hover{transform:translateY(-3px)}
+  .fac .mark{width:56px;height:56px;margin:0 auto 12px;display:block}
+  .fac .nm{font-size:15px;font-weight:800;letter-spacing:.06em;color:var(--tx)}
+  .fac .en{font-size:11px;letter-spacing:.22em;color:var(--tx3);margin-top:5px}
+  .fac .ds{font-size:12px;color:var(--tx2);margin-top:9px;line-height:1.55}
+  .fac.zex{border-color:rgba(232,80,64,.28)}
+  .fac.zex:hover{border-color:rgba(232,80,64,.62);background:rgba(232,80,64,.07);
+    box-shadow:0 10px 34px rgba(232,80,64,.16)}
+  .fac.van{border-color:rgba(96,160,255,.28)}
+  .fac.van:hover{border-color:rgba(96,160,255,.62);background:rgba(96,160,255,.07);
+    box-shadow:0 10px 34px rgba(96,160,255,.16)}
+  .fac.on{box-shadow:0 0 0 1px currentColor inset}
+  .fac.zex.on{color:#e85040;border-color:#e85040;background:rgba(232,80,64,.1)}
+  .fac.van.on{color:#60a0ff;border-color:#60a0ff;background:rgba(96,160,255,.1)}
+  .fac-hint{text-align:center;font-size:12px;color:var(--tx3);margin-top:14px}
+
+  /* 选中阵营后的整体色调（只动点缀，不破坏暗色底） */
+  body[data-fac="zex"]{--cyan:#e85040;--violet:#ff8a5c;--amber:#ffb347}
+  body[data-fac="van"]{--cyan:#60a0ff;--violet:#9ad0ff;--amber:#c9e4ff}
+
   .hero{
     text-align:center;padding:34px 18px 30px;
     border:1px solid var(--line);border-radius:18px;
@@ -230,14 +260,15 @@
 <!-- ===== 开机动画层 ===== -->
 <div id="loader">
   <canvas id="ldcv"></canvas>
-  <div id="ldtext">北极星文明 · 数据库</div>
-  <div id="ldsub">POLARIS CIVILIZATION ARCHIVE</div>
+  <div id="ldtext">北极星联合基金会</div>
+  <div id="ldsub">THE POLARIS UNITED FOUNDATION</div>
 </div>
 
 <aside id="side">
   <header>
     <h1>北 极 星</h1>
-    <p>POLARIS · 设定集</p>
+    <p id="sideSub">THE POLARIS UNITED FOUNDATION</p>
+    <p class="side-fac" id="sideFac"></p>
   </header>
   <input id="search" type="search" placeholder="搜索设定…" autocomplete="off">
   <nav id="nav"></nav>
@@ -246,7 +277,7 @@
 <div id="main">
   <div id="topbar">
     <div id="burger">☰</div>
-    <div id="crumb"><b>北极星设定集</b></div>
+    <div id="crumb"><b>北极星联合基金会</b><span class="crumb-en">The Polaris United Foundation</span></div>
   </div>
   <div id="home"></div>
   <div id="content" style="display:none"></div>
@@ -433,6 +464,40 @@ function openHome(){
   history.replaceState(null,'','#');
 }
 
+/* ===== 基金会（阵营）=====
+   Zexunt  = 诛潯迟共和国   → zex
+   Vanruxus= 梵琉苏斯联邦   → van
+   Chinzi  = 秦羲（联合委员会）—— 只在署名里出现，不作为可选阵营 */
+const FAC = {
+  zex: { cn:'诛潯迟基金会', en:'ZEXUNT',      org:'诛潯迟共和国',       motto:'星之彼岸终为海' },
+  van: { cn:'梵琉苏斯基金会', en:'VANRUXUS',  org:'梵琉苏斯联邦',       motto:'极岸终归星' }
+};
+const CIV_EN = { zex:'ZEXUNT', van:'VANRUXUS', union:'CHINZI' };
+let curFac = null;
+
+function applyFac(f){
+  curFac = f;
+  document.body.setAttribute('data-fac', f || '');
+  const sub = document.getElementById('sideSub');
+  const fac = document.getElementById('sideFac');
+  if (fac) fac.textContent = f ? (FAC[f].en + ' · ' + FAC[f].cn) : '';
+  if (sub) sub.textContent = f ? FAC[f].org : 'THE POLARIS UNITED FOUNDATION';
+  document.querySelectorAll('.fac').forEach(function(n){
+    n.classList.toggle('on', n.dataset.fac === f);
+  });
+  const hint = document.getElementById('facHint');
+  if (hint) hint.textContent = f
+    ? ('已进入 ' + FAC[f].cn + ' · ' + FAC[f].en + ' —— ' + FAC[f].motto)
+    : '选择一个基金会进入 —— 两侧资料同源，色调与署名随阵营切换';
+  try { localStorage.setItem('polaris.fac', f || ''); } catch(e){}
+}
+
+function pickFac(f){
+  if (curFac === f) { applyFac(null); return; }   // 再点一次取消
+  applyFac(f);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 function renderHome(){
   const cards=DATA.map((d,idx)=>
     '<div class="card" onclick="openDoc('+idx+')">'
@@ -442,8 +507,9 @@ function renderHome(){
 
   elHome.innerHTML=`
     <div class="hero">
-      <h2>北极星文明</h2>
-      <div class="lv">文明等级 <b>2.92</b> 级 · 准 III 型星系文明</div>
+      <h2>北极星联合基金会</h2>
+      <div class="lv" style="letter-spacing:.22em;font-size:12px;color:var(--tx3)">THE POLARIS UNITED FOUNDATION</div>
+      <div class="lv" style="margin-top:14px">文明等级 <b>2.92</b> 级 · 准 III 型星系文明</div>
       <div class="stats">
         <div class="stat"><div class="n">恒星</div><div class="v">极星 · 双星</div></div>
         <div class="stat"><div class="n">母星</div><div class="v">诛潯</div></div>
@@ -451,6 +517,31 @@ function renderHome(){
         <div class="stat"><div class="n">历法</div><div class="v">极星历</div></div>
       </div>
     </div>
+
+    <div class="fac-pick" id="facPick">
+      <div class="fac van" data-fac="van" onclick="pickFac('van')">
+        <svg class="mark" viewBox="-50 -50 100 100" aria-hidden="true">
+          <path d="M0 -46 L7 -7 L46 0 L7 7 L0 46 L-7 7 L-46 0 L-7 -7 Z"
+                fill="none" stroke="#60a0ff" stroke-width="3.2" stroke-linejoin="miter"/>
+          <circle cx="0" cy="0" r="3.4" fill="#9ad0ff"/>
+        </svg>
+        <div class="nm">梵琉苏斯基金会</div>
+        <div class="en">VANRUXUS</div>
+        <div class="ds">梵琉苏斯联邦 · 极岸终归星</div>
+      </div>
+      <div class="fac zex" data-fac="zex" onclick="pickFac('zex')">
+        <svg class="mark" viewBox="-50 -50 100 100" aria-hidden="true">
+          <path d="M0 -46 L7 -7 L46 0 L7 7 L0 46 L-7 7 L-46 0 L-7 -7 Z"
+                fill="none" stroke="#e85040" stroke-width="3.2" stroke-linejoin="miter"/>
+          <circle cx="0" cy="0" r="3.4" fill="#ff8a5c"/>
+        </svg>
+        <div class="nm">诛潯迟基金会</div>
+        <div class="en">ZEXUNT</div>
+        <div class="ds">诛潯迟共和国 · 星之彼岸终为海</div>
+      </div>
+    </div>
+    <div class="fac-hint" id="facHint">选择一个基金会进入 —— 两侧资料同源，色调与署名随阵营切换</div>
+
     <div class="cards">${cards}</div>
   `;
 }
@@ -479,6 +570,7 @@ document.getElementById('burger').onclick=()=>elSide.classList.toggle('hide');
 elBack.onclick=()=>{ document.getElementById('main').scrollTop=0; };
 
 /* 初始化 */
+try{ var _f=localStorage.getItem('polaris.fac'); if(_f && FAC[_f]) applyFac(_f); }catch(e){}
 renderHome();
 buildNav();
 if(location.hash && location.hash.length>1){
