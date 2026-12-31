@@ -647,9 +647,14 @@ try{ var _f=localStorage.getItem('polaris.fac'); if(_f && FAC[_f]) applyFac(_f);
 /* 动画落幕后：没选过基金会 → 只显示闸门，网站本体留着 */
 (function(){
   function showGateIfNeeded(){
+    /* 每次都拦：打开就是选择界面。上次的选择只用来把那张卡点亮，不再自动进站。 */
     let had = null;
     try { had = localStorage.getItem('polaris.fac'); } catch(e){}
-    if (had && FAC[had]) { applyFac(had); return; }   // 选过就直接进
+    if (had && FAC[had]) {
+      document.querySelectorAll('#gate .fac').forEach(function(n){
+        n.classList.toggle('on', n.dataset.fac === had);
+      });
+    }
     openGate();
   }
   /* 等 loader.gone 之后再开，避免和开机动画抢层 */
