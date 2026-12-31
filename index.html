@@ -152,6 +152,26 @@
   .side-fac:empty{display:none}
   .crumb-en{font-size:11px;letter-spacing:.08em;color:var(--tx3);margin-left:10px;font-weight:400}
 
+  /* ===== 基金会闸门（动画之后唯一可见的东西）===== */
+  .gate{position:fixed;inset:0;z-index:9000;background:#05070d;
+    display:flex;align-items:center;justify-content:center;padding:24px 18px;
+    opacity:0;pointer-events:none;transition:opacity .5s ease}
+  .gate.on{opacity:1;pointer-events:auto}
+  body.gated #side,body.gated #main{opacity:0;pointer-events:none}
+  #side,#main{transition:opacity .5s ease}
+  .gate.bye{opacity:0;pointer-events:none}
+  .gate-in{width:min(760px,100%);text-align:center}
+  .gate-star{width:64px;height:64px;margin:0 auto 18px;color:#8fb6e8;
+    animation:gateSpin 9s linear infinite}
+  .gate-star svg{width:100%;height:100%;display:block;
+    filter:drop-shadow(0 0 12px rgba(120,170,255,.55))}
+  @keyframes gateSpin{to{transform:rotate(360deg)}}
+  .gate-t{font-size:clamp(20px,5.4vw,28px);font-weight:800;letter-spacing:.30em;
+    text-indent:.30em;color:#e6f0ff;text-shadow:0 0 20px rgba(120,180,255,.5)}
+  .gate-s{margin-top:8px;font-size:11px;letter-spacing:.42em;text-indent:.42em;color:#6f86a8}
+  .gate-pick{margin-top:34px}
+  .gate .fac{background:rgba(255,255,255,.022)}
+
   /* ===== 基金会选择 ===== */
   .fac-pick{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0 4px}
   @media(max-width:640px){.fac-pick{grid-template-columns:1fr}}
@@ -262,6 +282,42 @@
   <canvas id="ldcv"></canvas>
   <div id="ldtext">北极星联合基金会</div>
   <div id="ldsub">THE POLARIS UNITED FOUNDATION</div>
+</div>
+
+<div id="gate" class="gate">
+  <div class="gate-in">
+    <div class="gate-star">
+      <svg viewBox="-50 -50 100 100" aria-hidden="true">
+        <path d="M0 -46 L7 -7 L46 0 L7 7 L0 46 L-7 7 L-46 0 L-7 -7 Z" fill="none"
+              stroke="currentColor" stroke-width="2.6" stroke-linejoin="miter"/>
+        <circle cx="0" cy="0" r="3" fill="currentColor"/>
+      </svg>
+    </div>
+    <div class="gate-t">选择基金会</div>
+    <div class="gate-s">SELECT FOUNDATION</div>
+    <div class="fac-pick gate-pick">
+      <div class="fac van" data-fac="van" onclick="pickFac('van',true)">
+        <svg class="mark" viewBox="-50 -50 100 100" aria-hidden="true">
+          <path d="M0 -46 L7 -7 L46 0 L7 7 L0 46 L-7 7 L-46 0 L-7 -7 Z"
+                fill="none" stroke="#60a0ff" stroke-width="3.2" stroke-linejoin="miter"/>
+          <circle cx="0" cy="0" r="3.4" fill="#9ad0ff"/>
+        </svg>
+        <div class="nm">梵琉苏斯基金会</div>
+        <div class="en">VANRUXUS</div>
+        <div class="ds">梵琉苏斯联邦 · 极岸终归星</div>
+      </div>
+      <div class="fac zex" data-fac="zex" onclick="pickFac('zex',true)">
+        <svg class="mark" viewBox="-50 -50 100 100" aria-hidden="true">
+          <path d="M0 -46 L7 -7 L46 0 L7 7 L0 46 L-7 7 L-46 0 L-7 -7 Z"
+                fill="none" stroke="#e85040" stroke-width="3.2" stroke-linejoin="miter"/>
+          <circle cx="0" cy="0" r="3.4" fill="#ff8a5c"/>
+        </svg>
+        <div class="nm">诛潯迟基金会</div>
+        <div class="en">ZEXUNT</div>
+        <div class="ds">诛潯迟共和国 · 星之彼岸终为海</div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <aside id="side">
@@ -492,10 +548,27 @@ function applyFac(f){
   try { localStorage.setItem('polaris.fac', f || ''); } catch(e){}
 }
 
-function pickFac(f){
-  if (curFac === f) { applyFac(null); return; }   // 再点一次取消
+function pickFac(f, fromGate){
+  if (curFac === f && !fromGate) { applyFac(null); return; }   // 首页再点一次可取消
   applyFac(f);
+  if (fromGate) closeGate();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* 闸门：动画结束后只显示它，选完才露出网站本体 */
+const elGate = document.getElementById('gate');
+function openGate(){
+  if (!elGate) return;
+  document.body.classList.add('gated');
+  elGate.classList.add('on');
+  elGate.classList.remove('bye');
+}
+function closeGate(){
+  if (!elGate) return;
+  elGate.classList.add('bye');
+  elGate.classList.remove('on');
+  document.body.classList.remove('gated');
+  setTimeout(function(){ elGate.style.display = 'none'; }, 520);
 }
 
 function renderHome(){
@@ -571,6 +644,26 @@ elBack.onclick=()=>{ document.getElementById('main').scrollTop=0; };
 
 /* 初始化 */
 try{ var _f=localStorage.getItem('polaris.fac'); if(_f && FAC[_f]) applyFac(_f); }catch(e){}
+/* 动画落幕后：没选过基金会 → 只显示闸门，网站本体留着 */
+(function(){
+  function showGateIfNeeded(){
+    let had = null;
+    try { had = localStorage.getItem('polaris.fac'); } catch(e){}
+    if (had && FAC[had]) { applyFac(had); return; }   // 选过就直接进
+    openGate();
+  }
+  /* 等 loader.gone 之后再开，避免和开机动画抢层 */
+  const ld = document.getElementById('loader');
+  if (!ld) { showGateIfNeeded(); return; }
+  const check = setInterval(function(){
+    if (ld.classList.contains('gone') || ld.style.display === 'none') {
+      clearInterval(check);
+      setTimeout(showGateIfNeeded, 420);
+    }
+  }, 200);
+  /* 兜底：7 秒后无论如何都开 */
+  setTimeout(function(){ clearInterval(check); showGateIfNeeded(); }, 7000);
+})();
 renderHome();
 buildNav();
 if(location.hash && location.hash.length>1){
